@@ -59,7 +59,10 @@ class DashboardView(RetrieveAPIView):
         total_moviment = {}
         total_moviment["movement"] = {"total_expenses" : 0, "total_despenses": 0, "savings": 0}
 
-        for transaction in Transaction.objects.filter(account_id=serializer.data["id"]):
+        mes_atual = timezone.localdate().month
+
+        for transaction in Transaction.objects.filter(account_id=serializer.data["id"], date_time_create__month=mes_atual):
+            print(transaction)
             if transaction.category.type == "DE":
                 total_moviment["movement"]["total_despenses"] += transaction.value
                 

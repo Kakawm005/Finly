@@ -1,79 +1,204 @@
-import Base from '../components/Base'
 
-import './categorias.css'
+import Base from "../components/Base";
+import "./categorias.css";
 
 import { useState } from "react";
 import { useCategory } from "../hooks/useCategory";
 import { useParams } from "react-router-dom";
 
-function Categorias () {
+const initialCategory = {
+  nome: "",
+  description: "",
+  type: "",
+  id: 1
+};
 
-    const { id } = useParams();
-    const { dados, erro, carregando } = useCategory(id);
+function Categorias() {
+  const { id } = useParams();
+  const { dados, erro, carregando } = useCategory(id);
 
-    const [newCategory, setnewCategory] = useState(false);
+  // Controla somente a abertura do modal
+  const [modalOpen, setModalOpen] = useState(false);
 
-    return (
-        <>
-        <Base>
-            <nav>
-                <h1>Categorias</h1>
-            </nav>
-            <section className='categories'>
-                <header>
-                    <h2>Organize receitas e despesas</h2>
-                    <button onClick={() => setnewCategory(true)}>+ Nova</button>
-                </header>
+  // Armazena os dados da categoria
+  const [newCategory, setNewCategory] = useState(initialCategory);
 
-                {newCategory && (
-                                <div className="modal-overlay">
-                                    <div className="modal">
-                                        <h2>Cadastrar categoria</h2>
+  const [enviando, setEnviando] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState("");
 
-                                        <input
-                                            type="text"
-                                            placeholder="Nome da categoria"
-                                        />
-                                        <input
-                                            type="text"
-                                            placeholder="Descrição da categoria"
-                                        />
+  function handleChange(e) {
+    const { name, value } = e.target;
 
-                                        <div>
-                                            <button onClick={() => setnewCategory(false)}>
-                                                Cancelar
-                                            </button>
+    setNewCategory((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  }
 
-                                            <button>
-                                                Salvar
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                            
-                <section className='categories-content'>
-                    <div>
-                        <h4>{dados?.categorias_despensas}</h4>
-                        <p>Despesas</p>
-                    </div>
-                    <div>
-                        <h4>{dados?.categorias_receitas}</h4>
-                        <p>Receitas</p>
-                    </div>
-                    <div>
-                        <h4>{dados?.total_categorias}</h4>
-                        <p>Total</p>
-                    </div>
-                </section>
-                <hr />
-                <section>
-                    
-                </section>
-            </section>
-        </Base>
-        </>
-    )
+  function fecharModal() {
+    setModalOpen(false);
+    setNewCategory({ ...initialCategory });
+    setErroEnvio("");
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    setEnviando(true);
+    setErroEnvio("");
+
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8050/category/1/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(newCategory),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(errorData);
+      }
+
+      const data = await response.json();
+
+      console.log("Categoria criada:", data);
+
+      fecharModal();
+
+      // Atualize os dados do dashboard aqui
+
+    } catch (error) {
+      console.error("Erro:", error);
+      setErroEnvio("Não foi possível cadastrar a categoria.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <Base>
+      <nav>
+        <h1>Categorias</h1>
+      </nav>
+
+      <section className="categories">
+        <header>
+          <h2>Organize receitas e despesas</h2>
+
+          <button onClick={() => setModalOpen(true)}>
+            + Nova
+          </button>
+        </header>
+
+        {modalOpen && (
+          <div className="modal-overlay">
+            <div className="modal">
+              <h2>Cadastrar categoria</h2>
+
+              <form onSubmit={handleSubmit}>
+                <div>
+                  <label htmlFor="name">Nome:</label>
+                  <input
+                    id="name"
+                    name="nome"
+                    type="text"
+                    placeholder="Nome da categoria"
+                    value={newCategory.nome}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="description">
+                    Descrição:
+                  </label>
+
+                  <input
+                    id="description"
+                    name="description"
+                    type="text"
+                    placeholder="Descrição da categoria"
+                    value={newCategory.description}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="type">Tipo:</label>
+
+                  <select
+                    id="type"
+                    name="type"
+                    value={newCategory.type}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">
+                      Selecione o tipo
+                    </option>
+
+                    <option value="Receita">
+                      Receita
+                    </option>
+
+                    <option value="Despesa">
+                      Despesa
+                    </option>
+                  </select>
+                </div>
+
+                {erroEnvio && (
+                  <p role="alert">{erroEnvio}</p>
+                )}
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={fecharModal}
+                  >
+                    Cancelar
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={enviando}
+                  >
+                    {enviando ? "Enviando..." : "Enviar"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        <section className="categories-content">
+          <div>
+            <h4>{dados?.categorias_despensas}</h4>
+            <p>Despesas</p>
+          </div>
+
+          <div>
+            <h4>{dados?.categorias_receitas}</h4>
+            <p>Receitas</p>
+          </div>
+
+          <div>
+            <h4>{dados?.total_categorias}</h4>
+            <p>Total</p>
+          </div>
+        </section>
+
+        <hr />
+        <section></section>
+      </section>
+    </Base>
+  );
 }
 
-export default Categorias
+export default Categorias;
