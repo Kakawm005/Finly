@@ -8,9 +8,11 @@ class CategoryView(ListCreateAPIView):
     queryset = Category.objects.all()
 
     def get(self, request, *args, **kwargs):
-        category = self.get_object()
-        categorias_despensas = Category.objects.filter(account_id=category.account_id, type="DE").count()
-        categorias_receitas = Category.objects.filter(account_id=category.account_id, type="RE").count()
+        serializer = self.get_serializer(self.get_object())
+
+        print(serializer.data["id"])
+        categorias_despensas = Category.objects.filter(account_id=serializer.data["id"], type="DE").count()
+        categorias_receitas = Category.objects.filter(account_id=serializer.data["id"], type="RE").count()
 
         return Response({
             "categorias_despensas" : categorias_despensas,

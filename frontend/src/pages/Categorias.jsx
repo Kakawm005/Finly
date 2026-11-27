@@ -48,7 +48,7 @@ function Categorias() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8050/category/1/",
+        `http://127.0.0.1:8050/category/${id}/`,
         {
           method: "POST",
           headers: {
