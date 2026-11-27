@@ -7,10 +7,9 @@ import { useCategory } from "../hooks/useCategory";
 import { useParams } from "react-router-dom";
 
 const initialCategory = {
-  nome: "",
+  name: "",
   description: "",
-  type: "",
-  id: 1
+  type: ""
 };
 
 function Categorias() {
@@ -55,9 +54,11 @@ function Categorias() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(newCategory),
-        }
-      );
+          body: JSON.stringify({
+            ...newCategory, 
+            account: Number(id)
+        }),
+        });
 
       if (!response.ok) {
         const errorData = await response.text();
@@ -105,10 +106,10 @@ function Categorias() {
                   <label htmlFor="name">Nome:</label>
                   <input
                     id="name"
-                    name="nome"
+                    name="name"
                     type="text"
                     placeholder="Nome da categoria"
-                    value={newCategory.nome}
+                    value={newCategory.name}
                     onChange={handleChange}
                     required
                   />
@@ -143,11 +144,11 @@ function Categorias() {
                       Selecione o tipo
                     </option>
 
-                    <option value="Receita">
+                    <option value="RE">
                       Receita
                     </option>
 
-                    <option value="Despesa">
+                    <option value="DE">
                       Despesa
                     </option>
                   </select>
@@ -160,7 +161,10 @@ function Categorias() {
                 <div>
                   <button
                     type="button"
-                    onClick={fecharModal}
+                    onClick={() => {
+                      setNewCategory((prev) => ({ ...prev, id }));
+                      fecharModal();
+                    }}
                   >
                     Cancelar
                   </button>
