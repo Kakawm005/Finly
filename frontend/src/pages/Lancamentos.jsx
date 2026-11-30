@@ -3,13 +3,34 @@ import dayjs from '../lib/dayjs'
 
 import './lancamentos.css'
 
+import { useState } from "react";
+import { useReleases } from "../hooks/useRelease";
+import { useParams, useSearchParams } from "react-router-dom";
+
 function Lancamentos() {
 
-    function mes() {
-        const mes = dayjs().format('MMMM')
-        return mes
+    const { id } = useParams();
+
+    const [filters, setFilters] = useSearchParams();
+
+    const { dados, erro, carregando } = useReleases(
+        id,
+        filters.toString()
+    );
+
+
+    function handleFilter(e) {
+        e.preventDefault();
+
+        const formData = new FormData(e.currentTarget);
+        const params = new URLSearchParams(formData);
+
+        setFilters(params);
     }
 
+
+    const mes = () => dayjs().format('MMMM');
+    
     return (
         <>
         <Base>
@@ -19,57 +40,56 @@ function Lancamentos() {
             <section className='releases'>
                 <div className='income'>
                     <h2>Receitas de {mes()}</h2>
-                    <p>R$600</p>
+                    <p>{dados?.lancamentos?.movement?.total_expenses}</p>
                 </div>
                 <div className='expense'>
                     <h2>Despesas de {mes()}</h2>
-                    <p>R$600</p>
+                    <p>{dados?.lancamentos?.movement?.total_despenses}</p>
                 </div>
             </section>
             <section className='releases-search'>
                 <header>
-                    <form method="GET">
+                    <form onSubmit={handleFilter}>
                         <div className='search'>
                             <h3>Pesquisar</h3>
-                            <input type="text" placeholder='Descrição ou Categoria...'/>                            
+                            <input type="text" name="search" placeholder='Descrição ou Categoria...'/>                            
                         </div>
                         <h3>Tipo</h3>
                         <div className='releases-type'>
                             <div>
-                                <input type="radio" id='all' name='releases-type' value="Todos"/>
+                                <input type="radio" id='Todos' name='releases-type' value="all" defaultChecked/>
                                 <label htmlFor="Todos">Todos</label>   
                             </div>
                             <div>
-                                <input type="radio" id='income' name='releases-type' value="Receitas"/>
+                                <input type="radio" id='Receitas' name='releases-type' value="RE" />
                                 <label htmlFor="Receitas">Receitas</label>
                             </div>
                             <div>
-                                <input type="radio" id='expense'  name='releases-type' value="Despesas"/>
+                                <input type="radio" id='Despesas'  name='releases-type' value="DE" />
                                 <label htmlFor="Despesas">Despesas</label>                                
-                            </div>
-                            <div>
-                                <input type="radio" id='transference' name='releases-type' value="Transferencia"/>
-                                <label htmlFor="Transferencia">Transferência</label>                                   
                             </div>
                         </div>
                         <div className='period-status'>
                             <div>
-                                <label for="period">Período: </label>
-                                <select name="period" id="period">
-                                    <option value="month" selected>Este mês</option>
+                                <label htmlFor="period">Período: </label>
+                                <select name="period" id="period" defaultValue="month">
+                                    <option value="month" >Este mês</option>
                                     <option value="previous">Mês anterior</option>
                                     <option value="90days">Últimos 90 dias</option>
                                     <option value="all">Todo o período</option>
                                 </select>                                
                             </div>
                             <div>
-                                <label for="status">Status: </label>
-                                <select name="status" id="status">
-                                    <option value="all" selected>Todos</option>
+                                <label htmlFor="status">Status: </label>
+                                <select name="status" id="status" defaultValue="all">
+                                    <option value="all" >Todos</option>
                                     <option value="pay">Pago / Recebido</option>
                                     <option value="pending">Pendente</option>
                                 </select>                                
                             </div>
+                        </div>
+                        <div className='period-status'>
+                            <button type="submit">Filtrar</button>                            
                         </div>
                     </form>                    
                 </header>

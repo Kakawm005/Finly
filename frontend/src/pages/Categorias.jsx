@@ -1,4 +1,3 @@
-
 import Base from "../components/Base";
 import "./categorias.css";
 
