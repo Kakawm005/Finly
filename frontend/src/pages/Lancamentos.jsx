@@ -3,7 +3,6 @@ import dayjs from '../lib/dayjs'
 
 import './lancamentos.css'
 
-import { useState } from "react";
 import { useReleases } from "../hooks/useRelease";
 import { useParams, useSearchParams } from "react-router-dom";
 

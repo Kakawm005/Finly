@@ -1,9 +1,8 @@
-from rest_framework.generics import RetrieveUpdateDestroyAPIView, ListCreateAPIView
+from rest_framework.generics import ListCreateAPIView
 from releases.serializers import ReleasesSerializer
 from user.models import Transaction
-from django.utils import timezone
 from rest_framework.response import Response
-from datetime import datetime
+from django.utils import timezone
 
 class ReleasesView(ListCreateAPIView):
     serializer_class = ReleasesSerializer
@@ -14,13 +13,13 @@ class ReleasesView(ListCreateAPIView):
         serializer = self.get_serializer(self.get_object())
 
         #pega o ano e o mês atual para retornar exatamente as despesas e receitas do mês atual para o usuario
-        ano_atual = timezone.localdate().year
-        mes_atual = timezone.localdate().month
+        ano = timezone.localtime().year
+        mes = timezone.localtime().month
 
         #faz o select das transações atuais do mes atual
         valor_transacoes = Transaction.objects.filter(account_id=serializer.data["id"],
-                                                date_time_create__year=ano_atual,
-                                                date_time_create__month=mes_atual)
+                                                date_time_create__year=ano,
+                                                date_time_create__month=mes)
 
         #cria dicionario receita e despesas
         receitas_despesas = {}
@@ -37,22 +36,29 @@ class ReleasesView(ListCreateAPIView):
         #select para filtros do usuario
         pesquisa = request.query_params.get("search", "")
         tipo_transacao = request.query_params.get("releases-type", "")
-        periodo = request.query_params.get("period", "")
-
+        if request.query_params.get("period", "") == "month":
+            ano = timezone.localtime().year
+            mes = timezone.localtime().month
+        elif request.query_params.get("period", "") == "previous":
+            ano = timezone.localtime().year
+            mes = timezone.localtime().month - 1
         #status = request.query_params.get("status", "")
 
+        print(mes)
         if pesquisa:
             print("Deu certo")
             transacoes = Transaction.objects.filter(account_id=serializer.data["id"],
-                                                    date_time_create__date__range=periodo,
+                                                    date_time_create__month=mes,
+                                                    date_time_create__year=ano,
                                                     category_id__name=pesquisa,
                                                     category_id__type=tipo_transacao,
                                                     ).order_by("date_time_create")
+            
         else:
             print("Não deu certo")
             transacoes = Transaction.objects.filter(account_id=serializer.data["id"],
-                                                    date_time_create__year=ano_atual,
-                                                    date_time_create__month=mes_atual).order_by("date_time_create")
+                                                    date_time_create__year=ano,
+                                                    date_time_create__month=mes).order_by("date_time_create")
 
 
         for transacao in transacoes:
