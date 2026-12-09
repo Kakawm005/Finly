@@ -35,18 +35,24 @@ class ReleasesView(ListCreateAPIView):
 
         #select para filtros do usuario
         pesquisa = request.query_params.get("search", "")
+        print(pesquisa)
         tipo_transacao = request.query_params.get("releases-type", "")
+        print(tipo_transacao)
         if request.query_params.get("period", "") == "month":
+            print("Mes")
             ano = timezone.localtime().year
             mes = timezone.localtime().month
         elif request.query_params.get("period", "") == "previous":
+            print("Mes anterior")
             ano = timezone.localtime().year
             mes = timezone.localtime().month - 1
         elif request.query_params.get("period", "") == "90days":
+            print("Ultimos 90 dias")
             pass
         #status = request.query_params.get("status", "")
 
         print(mes)
+        print(ano)
         if pesquisa:
             print("Deu certo")
             transacoes = Transaction.objects.filter(account_id=serializer.data["id"],
