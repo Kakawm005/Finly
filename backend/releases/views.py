@@ -42,6 +42,8 @@ class ReleasesView(ListCreateAPIView):
         elif request.query_params.get("period", "") == "previous":
             ano = timezone.localtime().year
             mes = timezone.localtime().month - 1
+        elif request.query_params.get("period", "") == "90days":
+            pass
         #status = request.query_params.get("status", "")
 
         print(mes)
