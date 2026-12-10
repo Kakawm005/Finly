@@ -41,8 +41,10 @@ INSTALLED_APPS = [
     'user',
     'finance',
     'releases',
+    'authentication',
 
     'rest_framework',
+    'rest_framework_simplejwt',
     "corsheaders",
 
 ]
