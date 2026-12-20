@@ -19,7 +19,7 @@ from django.urls import path, include
 from user.views import RegisterView
 
 from dashboard.views import DashboardView
-from releases.views import ReleasesView
+from releases.views import ReleasesView, ReleaseDetailView
 from category.views import CategoryView
 
 urlpatterns = [
@@ -27,6 +27,7 @@ urlpatterns = [
     path('register/', RegisterView.as_view(), name="registerview"),
     path('dashboard/<int:pk>/', DashboardView.as_view(), name="dashboardview"),
     path('releases/<int:pk>/', ReleasesView.as_view(), name="releasesview" ),
+    path('transactions/<int:pk>/', ReleaseDetailView.as_view(), name="transaction-detail"),
     path('category/<int:pk>/', CategoryView.as_view(), name="categoryview"),
     path('api/v1/', include('authentication.urls'))
 ]

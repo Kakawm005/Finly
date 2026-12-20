@@ -1,8 +1,13 @@
-from rest_framework.generics import ListCreateAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from releases.serializers import ReleasesSerializer
 from user.models import Transaction
 from rest_framework.response import Response
 from django.utils import timezone
+
+
+class ReleaseDetailView(RetrieveUpdateDestroyAPIView):
+    serializer_class = ReleasesSerializer
+    queryset = Transaction.objects.all()
 
 class ReleasesView(ListCreateAPIView):
     serializer_class = ReleasesSerializer
