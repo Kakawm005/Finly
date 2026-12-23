@@ -13,7 +13,7 @@ export function useCategory(id) {
         setCarregando(true);
         setErro("");
 
-        const resultado = await apiGet(`/category/${id}`);
+        const resultado = await apiGet(`/category/${id}/`);
         setDados(resultado);
       } catch (error) {
         setErro(error.message || "Erro ao carregar category");

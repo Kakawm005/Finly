@@ -1,8 +1,8 @@
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8050").replace(/\/+$/, "") + "/api/v1";
 
-export async function apiGet(endpoint) {
-  const response = await fetch(`${API_URL}${endpoint}`);
+export async function apiRequest(endpoint, options = {}) {
+  const response = await fetch(`${API_URL}${endpoint}`, options);
 
   if (!response.ok) {
     throw new Error(
@@ -11,4 +11,8 @@ export async function apiGet(endpoint) {
   }
 
   return response.json();
+}
+
+export function apiGet(endpoint, options = {}) {
+  return apiRequest(endpoint, options);
 }

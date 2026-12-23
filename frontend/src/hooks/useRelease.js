@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { apiGet } from "../api/api";
 
 export function useReleases(id, filters = "") {
     const [dados, setDados] = useState([]);
@@ -13,15 +14,10 @@ export function useReleases(id, filters = "") {
             setErro(null);
 
             try {
-                const response = await fetch(
-                    `http://localhost:8050/releases/${id}/?${filters}`,
+                const data = await apiGet(
+                    `/releases/releases/${id}/${filters ? `?${filters}` : ""}`,
+                    { signal: controller.signal },
                 );
-
-                if (!response.ok) {
-                    throw new Error("Erro ao buscar lançamentos");
-                }
-
-                const data = await response.json();
 
                 setDados(data);
 
@@ -36,7 +32,7 @@ export function useReleases(id, filters = "") {
             }
         }
 
-        buscarLancamentos();
+        if (id) buscarLancamentos();
 
         return () => controller.abort();
 

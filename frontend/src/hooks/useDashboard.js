@@ -13,7 +13,7 @@ export function useDashboard(id) {
         setCarregando(true);
         setErro("");
 
-        const resultado = await apiGet(`/dashboard/${id}`);
+        const resultado = await apiGet(`/dashboard/${id}/`);
         setDados(resultado);
       } catch (error) {
         setErro(error.message || "Erro ao carregar dashboard");

@@ -4,6 +4,7 @@ import "./categorias.css";
 import { useState } from "react";
 import { useCategory } from "../hooks/useCategory";
 import { useParams } from "react-router-dom";
+import { apiRequest } from "../api/api";
 
 const initialCategory = {
   name: "",
@@ -46,8 +47,8 @@ function Categorias() {
     setErroEnvio("");
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8050/category/${id}/`,
+      await apiRequest(
+        `/category/${id}/`,
         {
           method: "POST",
           headers: {
@@ -58,15 +59,6 @@ function Categorias() {
             account: Number(id)
         }),
         });
-
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(errorData);
-      }
-
-      const data = await response.json();
-
-      console.log("Categoria criada:", data);
 
       fecharModal();
 
