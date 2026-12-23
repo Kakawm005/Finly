@@ -15,7 +15,7 @@ export function useReleases(id, filters = "") {
 
             try {
                 const data = await apiGet(
-                    `/releases/releases/${id}/${filters ? `?${filters}` : ""}`,
+                    `/releases/${id}/${filters ? `?${filters}` : ""}`,
                     { signal: controller.signal },
                 );
 
