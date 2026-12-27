@@ -1,13 +1,16 @@
 from rest_framework.generics import RetrieveAPIView
-from dashboard.serializers import AccountSerializer
-from user.models import Account, Transaction
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
+from dashboard.serializers import AccountSerializer
+from user.models import Account, Transaction
+
 
 class DashboardView(RetrieveAPIView):
+    permission_classes = (IsAuthenticated,)
     serializer_class = AccountSerializer
     queryset = Account.objects.all()
 
