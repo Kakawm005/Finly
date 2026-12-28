@@ -5,6 +5,7 @@ from rest_framework import status
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
+
 from dashboard.serializers import AccountSerializer
 from user.models import Account, Transaction
 

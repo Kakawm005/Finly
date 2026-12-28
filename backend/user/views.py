@@ -1,12 +1,15 @@
 from rest_framework.generics import CreateAPIView
-from dashboard.serializers import UserSerializer
-from user.models import User, Account
-from django.db import transaction
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
+from django.db import transaction
+
+from dashboard.serializers import UserSerializer
+from user.models import User, Account
 
 
 class RegisterView(CreateAPIView):
+    permission_classes = (IsAuthenticated,)
     serializer_class =  UserSerializer
     queryset = User.objects.all()
 
